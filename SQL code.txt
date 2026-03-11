@@ -1,0 +1,178 @@
+CREATE TABLE users_v1 (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NULL,
+    username VARCHAR(75) NOT NULL UNIQUE,
+    email VARCHAR(125) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    address TEXT NULL,
+    phone_number VARCHAR(25) NULL,
+    gender VARCHAR(20) DEFAULT 'Not Specified'
+);
+--------------------------------------------
+constarnt 2
+CREATE TABLE users_v2 (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NULL,
+    username VARCHAR(75) NOT NULL,
+    email VARCHAR(125) NOT NULL,
+    password VARCHAR(100) NOT NULL,
+    age INT UNSIGNED DEFAULT 15,
+    address TEXT NULL,
+    phone_number VARCHAR(25) NULL,
+    gender VARCHAR(20) DEFAULT 'Male',
+    CONSTRAINT U_users_v2 UNIQUE (username, email),
+    CONSTRAINT C_users_v2 CHECK (age >= 15)
+);
+-----------------------------
+
+CREATE TABLE posts (
+    id INT UNSIGNED PRIMARY KEY,
+    user_id INT UNSIGNED NULL,
+    content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users_v5(id)
+);
+
+--------------------------------------
+عمل قاعده بيانات كامله 
+-- اختيار قاعدة البيانات
+
+CREATE DATABACE social_v1;
+USE social_v1;
+
+-- 1. جدول الأنواع (genders)
+CREATE TABLE genders (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(10) NOT NULL UNIQUE
+);
+
+-- 2. جدول المستخدمين (users)
+CREATE TABLE users (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(60) NOT NULL,
+    last_name VARCHAR(60) NULL,
+    username VARCHAR(75) NOT NULL UNIQUE,
+    email VARCHAR(125) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    birth_date DATE NULL,
+    gender_id INT UNSIGNED NULL,
+    address TEXT NULL,
+    bio TEXT NULL,
+    FOREIGN KEY (gender_id) REFERENCES genders(id)
+);
+
+-- 3. جدول المنشورات (posts)
+CREATE TABLE posts (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    content TEXT,
+    user_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- 4. جدول المحادثات (chats)
+CREATE TABLE chats (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    message TEXT NOT NULL,
+    from_user_id INT UNSIGNED NULL,
+    to_user_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (from_user_id) REFERENCES users(id),
+    FOREIGN KEY (to_user_id) REFERENCES users(id)
+);
+
+-- 5. جدول التعليقات (comments)
+CREATE TABLE comments (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    content TEXT NOT NULL,
+    user_id INT UNSIGNED NULL,
+    post_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (post_id) REFERENCES posts(id)
+);
+
+-- 6. جدول الإعجابات (likes)
+CREATE TABLE likes (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    user_id INT UNSIGNED NULL,
+    post_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (post_id) REFERENCES posts(id)
+);
+
+
+
+----------------------------------
+استخدمنا ال ON UPDATE,ON DELETE
+
+
+
+CREATE DATABASE social_v2;
+USE social_v2;
+
+-- 1. جدول الأنواع (genders)
+CREATE TABLE genders (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(10) NOT NULL UNIQUE
+);
+
+-- 2. جدول المستخدمين (users)
+CREATE TABLE users (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(60) NOT NULL,
+    last_name VARCHAR(60) NULL,
+    username VARCHAR(75) NOT NULL UNIQUE,
+    email VARCHAR(125) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    birth_date DATE NULL,
+    gender_id INT UNSIGNED NULL,
+    address TEXT NULL,
+    bio TEXT NULL,
+    FOREIGN KEY (gender_id) REFERENCES genders(id)
+  ON DELETE RESTRICT ON UPDATE CASCADE 
+);
+
+-- 3. جدول المنشورات (posts)
+CREATE TABLE posts (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    content TEXT,
+    user_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+     ON DELETE SET NULL ON UPDATE CASCADE);
+
+-- 4. جدول المحادثات (chats)
+CREATE TABLE chats (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    message TEXT NOT NULL,
+    from_user_id INT UNSIGNED NULL,
+    to_user_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (to_user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- 5. جدول التعليقات (comments)
+CREATE TABLE comments (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    content TEXT NOT NULL,
+    user_id INT UNSIGNED NULL,
+    post_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- 6. جدول الإعجابات (likes)
+CREATE TABLE likes (
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    user_id INT UNSIGNED NULL,
+    post_id INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE SET NULL ON UPDATE CASCADE
+);
